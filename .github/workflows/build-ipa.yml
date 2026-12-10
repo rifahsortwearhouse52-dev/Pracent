@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 jobs:
@@ -48,6 +48,17 @@ jobs:
         with:
           name: PracentCare-ipa
           path: build/PracentCare.ipa
+
+      - name: Attach IPA to GitHub Release
+        if: success()
+        run: |
+          gh release create "v1.0" build/PracentCare.ipa \
+            --title "Pracent Care v1.0" \
+            --notes "Unsigned IPA. Sign with Sideloadly/AltStore and install." \
+            --repo "$GITHUB_REPOSITORY" || \
+          gh release upload "v1.0" build/PracentCare.ipa --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Post failure log to an issue
         if: failure()
