@@ -2,19 +2,17 @@ import SwiftUI
 import SwiftData
 
 struct DietView: View {
-    @Query(
-        filter: #Predicate<RoutineActivity> { $0.categoryRaw == "meal" || $0.categoryRaw == "snack" },
-        sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)]
-    )
-    private var meals: [RoutineActivity]
+    @Query(sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)])
+    private var allMeals: [RoutineActivity]
+
+    private var meals: [RoutineActivity] {
+        allMeals.filter { $0.categoryRaw == "meal" || $0.categoryRaw == "snack" }
+    }
 
     @State private var segment = 0
 
     init() {
-        _meals = Query(
-            filter: #Predicate<RoutineActivity> { $0.categoryRaw == "meal" || $0.categoryRaw == "snack" },
-            sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)]
-        )
+        _allMeals = Query(sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)])
     }
 
     var body: some View {

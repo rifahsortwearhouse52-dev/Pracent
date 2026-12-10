@@ -4,19 +4,17 @@ import SwiftData
 struct MedicationsView: View {
     @Environment(\.modelContext) private var modelContext
 
-    @Query(
-        filter: #Predicate<RoutineActivity> { $0.categoryRaw == "medicine" },
-        sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)]
-    )
-    private var medicines: [RoutineActivity]
+    @Query(sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)])
+    private var allActivities: [RoutineActivity]
+
+    private var medicines: [RoutineActivity] {
+        allActivities.filter { $0.categoryRaw == "medicine" }
+    }
 
     @State private var showAddSheet = false
 
     init() {
-        _medicines = Query(
-            filter: #Predicate<RoutineActivity> { $0.categoryRaw == "medicine" },
-            sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)]
-        )
+        _allActivities = Query(sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)])
     }
 
     var body: some View {
