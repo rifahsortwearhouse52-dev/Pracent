@@ -9,6 +9,11 @@ struct HomeView: View {
 
     @State private var now = Date()
 
+    init(tabSelection: Binding<Int>) {
+        _tabSelection = tabSelection
+        _activities = Query(sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)])
+    }
+
     private var active: [RoutineActivity] {
         activities.filter { $0.isActive }
     }

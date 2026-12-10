@@ -12,6 +12,13 @@ struct MedicationsView: View {
 
     @State private var showAddSheet = false
 
+    init() {
+        _medicines = Query(
+            filter: #Predicate<RoutineActivity> { $0.categoryRaw == "medicine" },
+            sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)]
+        )
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {

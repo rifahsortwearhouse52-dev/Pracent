@@ -10,6 +10,13 @@ struct DietView: View {
 
     @State private var segment = 0
 
+    init() {
+        _meals = Query(
+            filter: #Predicate<RoutineActivity> { $0.categoryRaw == "meal" || $0.categoryRaw == "snack" },
+            sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)]
+        )
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {

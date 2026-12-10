@@ -11,6 +11,10 @@ struct ScheduleView: View {
     @State private var editingActivity: RoutineActivity?
     @State private var now = Date()
 
+    init() {
+        _activities = Query(sort: [SortDescriptor(\RoutineActivity.hour), SortDescriptor(\RoutineActivity.minute)])
+    }
+
     var body: some View {
         NavigationStack {
             Group {

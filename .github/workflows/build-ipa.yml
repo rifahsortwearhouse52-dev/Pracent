@@ -54,8 +54,14 @@ jobs:
           {
             echo "Build failed on commit $GITHUB_SHA"
             echo ""
+            echo "### All errors"
             echo '```'
-            tail -c 6000 build.log 2>/dev/null || echo "build.log not found"
+            grep -E "error:" build.log | tail -30 || true
+            echo '```'
+            echo ""
+            echo "### Log tail"
+            echo '```'
+            tail -c 3000 build.log 2>/dev/null || echo "build.log not found"
             echo '```'
           } > issue_body.md
           gh issue create \
