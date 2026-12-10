@@ -1,0 +1,39 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build app (unsigned, iOS device)
+        run: |
+          xcodebuild \
+            -project PracentCare/PracentCare.xcodeproj \
+            -target PracentCare \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/Release-iphoneos/PracentCare.app build/Payload/
+          cd build
+          zip -qry PracentCare.ipa Payload
+          ls -lh PracentCare.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PracentCare-ipa
+          path: build/PracentCare.ipa
