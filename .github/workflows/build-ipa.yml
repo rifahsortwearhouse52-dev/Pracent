@@ -29,6 +29,7 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             build \
+            SYMROOT="${GITHUB_WORKSPACE}/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
 
