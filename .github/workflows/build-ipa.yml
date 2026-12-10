@@ -12,8 +12,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Show available Xcode versions
+        run: ls /Applications | grep Xcode; xcodebuild -version
+
       - name: Build app (unsigned, iOS device)
         run: |
+          set -o pipefail
           xcodebuild \
             -project PracentCare/PracentCare.xcodeproj \
             -target PracentCare \
@@ -22,9 +26,10 @@ jobs:
             -destination 'generic/platform=iOS' \
             build \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
 
       - name: Package unsigned IPA
+        if: success()
         run: |
           mkdir -p build/Payload
           cp -R build/Release-iphoneos/PracentCare.app build/Payload/
@@ -33,7 +38,25 @@ jobs:
           ls -lh PracentCare.ipa
 
       - name: Upload IPA artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: PracentCare-ipa
           path: build/PracentCare.ipa
+
+      - name: Post failure log to an issue
+        if: failure()
+        run: |
+          {
+            echo "Build failed on commit $GITHUB_SHA"
+            echo ""
+            echo '```'
+            tail -c 6000 build.log 2>/dev/null || echo "build.log not found"
+            echo '```'
+          } > issue_body.md
+          gh issue create \
+            --title "Build failure log $(date +%H:%M:%S)" \
+            --body-file issue_body.md \
+            --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
